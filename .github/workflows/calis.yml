@@ -1,22 +1,27 @@
 name: calis
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: bot
 jobs:
   calis:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python bot.py
-      - run: |
+        env:
+          SIFRE: ${{ secrets.SIFRE }}
+      - if: always()
+        run: |
           git config user.name "bot"
           git config user.email "bot@bot.com"
           git add gorulen.json
           git commit -m "guncelle" || echo "degisiklik yok"
-          git push
+          git push || echo "push olmadi"
