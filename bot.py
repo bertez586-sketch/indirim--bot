@@ -4,7 +4,8 @@ SIFRE = os.environ["SIFRE"]
 GRUP = "-1005945103863"
 
 def urunler():
-    istek = urllib.request.Request("https://cuzdandostu.com.tr/canli", headers={"User-Agent": "Mozilla/5.0"})
+    adres = "https://cuzdandostu.com.tr/canli?x=" + str(int(time.time()))
+    istek = urllib.request.Request(adres, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
     sayfa = urllib.request.urlopen(istek, timeout=20).read().decode("utf-8", "ignore")
     kodlar = []
     for k in re.findall(r'href="/([A-Z0-9]{6})"', sayfa):
@@ -19,10 +20,12 @@ def gonder(k):
     urllib.request.urlopen(r, timeout=20)
 
 eski = json.load(open("gorulen.json")) if os.path.exists("gorulen.json") else urunler()
+print("Basladi, bilinen:", len(eski), eski[:3], flush=True)
 baslangic = time.time()
 while time.time() - baslangic < 21000:
     try:
         yeni = urunler()
+        print("Bakildi:", len(yeni), yeni[:3], flush=True)
         for k in reversed(yeni):
             if k not in eski:
                 gonder(k)
